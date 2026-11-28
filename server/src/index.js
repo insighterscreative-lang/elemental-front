@@ -1,4 +1,3 @@
-// Servidor de salas de Elemental Front: cada sala reparte la presencia de cada jugador a los demas.
 import { DurableObject } from "cloudflare:workers";
 
 export class Sala extends DurableObject {
@@ -21,7 +20,6 @@ export class Sala extends DurableObject {
       srv.close(4001, "sala llena");
       return new Response(null, { status: 101, webSocket: cli });
     }
-    // si el mismo jugador vuelve a entrar, se cierra su conexion vieja
     for (const w of this.ctx.getWebSockets()) {
       const a = w.deserializeAttachment() || {};
       if (a.peer === peer && w !== srv) { try { w.close(4000, "reconexion"); } catch (e) {} }

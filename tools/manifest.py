@@ -1,4 +1,3 @@
-# genera web/manifest.json con el peso y la huella de cada archivo del juego
 import hashlib,json,os,sys,time
 root=sys.argv[1] if len(sys.argv)>1 else 'web'
 J=os.path.join(root,'juego');files={}
