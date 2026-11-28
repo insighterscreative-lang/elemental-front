@@ -1,1 +1,15 @@
-{ "identifier": "default", "windows": ["main"], "permissions": [] }
+{
+  "identifier": "default",
+  "windows": [
+    "main"
+  ],
+  "remote": {
+    "urls": [
+      "https://insighterscreative-lang.github.io/*"
+    ]
+  },
+  "permissions": [
+    "core:default",
+    "core:window:allow-close"
+  ]
+}
