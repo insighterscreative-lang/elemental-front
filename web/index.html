@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elemental Front</title><link rel="icon" href="logo_app.png">
+<style>
+@font-face{font-family:Cin;src:local('Cinzel')}
+html,body{margin:0;height:100%;background:#07080c;overflow:hidden;font-family:'Cinzel','Trajan Pro',Georgia,serif;color:#efe3c4;user-select:none}
+#bg{position:fixed;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 42%,#1b1a1f 0%,#0b0b10 55%,#050508 100%)}
+#bg:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 40% 22% at 50% 44%,rgba(214,160,74,.10),transparent 70%)}
+#wrap{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#logo{width:min(560px,62vw);filter:drop-shadow(0 10px 30px rgba(0,0,0,.8));opacity:0;animation:in 1.2s ease .1s forwards}
+@keyframes in{to{opacity:1}}
+#st{margin-top:56px;font-size:14px;letter-spacing:6px;color:#e9d9b2;min-height:18px;text-align:center}
+#bar{margin-top:18px;width:min(460px,60vw);height:4px;background:rgba(255,255,255,.07);position:relative;overflow:hidden;opacity:0;transition:opacity .4s}
+#bar.on{opacity:1}
+#fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8a6420,#e8c06a);box-shadow:0 0 12px rgba(232,192,106,.7);transition:width .25s}
+#bar.busy #fill{width:30%!important;animation:busy 1.3s ease-in-out infinite}
+@keyframes busy{0%{left:-30%}100%{left:100%}}
+#num{margin-top:12px;font-size:11px;letter-spacing:3px;color:#9a8d72;min-height:14px;font-variant-numeric:tabular-nums}
+#ver{position:fixed;right:18px;bottom:14px;font-size:10px;letter-spacing:3px;color:#5a5446}
+</style></head><body>
+<div id="bg"></div>
+<div id="wrap"><img id="logo" src="logo.webp" alt="Elemental Front"><div id="st"></div><div id="bar"><div id="fill"></div></div><div id="num"></div></div>
+<div id="ver"></div>
+<script>
+const $=i=>document.getElementById(i);const CACHE='ef-juego';const Q=new URLSearchParams(location.search);
+const st=t=>$('st').textContent=t,num=t=>$('num').textContent=t||'';
+const mb=b=>(b/1048576).toFixed(b<10485760?1:0);
+function prog(d,t){$('bar').classList.add('on');$('bar').classList.remove('busy');$('fill').style.width=(t?Math.min(100,d/t*100):0)+'%';num(t?`${Math.floor(d/t*100)}%   ·   ${mb(d)} DE ${mb(t)} MB`:'');}
+function busy(){$('bar').classList.add('on','busy');num('');}
+async function go(){st('LISTO');busy();setTimeout(()=>location.replace('juego/index.html'),400);}
+async function demo(){st('BUSCANDO ACTUALIZACIONES');busy();await new Promise(r=>setTimeout(r,+Q.get('t')||1400));
+ const T=31.4*1048576,stop=Q.get('demo')==='1'?.45:1;st('ACTUALIZANDO');$('ver').textContent='VERSIÓN 1.4.2';let d=0;
+ while(d<T*stop){d+=T/90;prog(Math.min(d,T*stop),T);await new Promise(r=>setTimeout(r,40));}if(stop<1)return;st('LISTO');}
+async function run(){
+ if(!('serviceWorker' in navigator)||!window.caches){location.replace('juego/index.html');return;}
+ st('BUSCANDO ACTUALIZACIONES');busy();
+ try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;}catch(e){}
+ let man=null;try{const r=await fetch('manifest.json?t='+Date.now(),{cache:'no-store'});if(r.ok)man=await r.json();}catch(e){}
+ const c=await caches.open(CACHE);let old={};try{old=JSON.parse(localStorage.getItem('efMan')||'{}');}catch(e){}
+ if(!man){if(localStorage.getItem('efVer')){go();return;}st('SIN CONEXIÓN');$('bar').classList.remove('on');return;}
+ $('ver').textContent='VERSIÓN '+(man.v||'');
+ const base=new URL('juego/',location.href).href,need=[];
+ for(const [f,o] of Object.entries(man.files)){if(old[f]===o.h&&await c.match(base+f))continue;need.push([f,o]);}
+ for(const f of Object.keys(old))if(!man.files[f]){await c.delete(base+f);delete old[f];}
+ if(!need.length){localStorage.setItem('efVer',man.v);go();return;}
+ const T=need.reduce((a,[,o])=>a+o.s,0);let D=0;st('ACTUALIZANDO');prog(0,T);
+ let i=0,fail=0;const save=()=>localStorage.setItem('efMan',JSON.stringify(old));
+ const one=async()=>{while(i<need.length){const [f,o]=need[i++];let got=0;
+   for(let k=0;k<3;k++){try{const r=await fetch(base+f+'?v='+o.h,{cache:'no-store'});if(!r.ok)throw 0;const rd=r.body.getReader(),parts=[];for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;D+=value.length;prog(D,T);}
+     await c.put(base+f,new Response(new Blob(parts),{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream'}}));old[f]=o.h;save();got=-1;break;}catch(e){D-=Math.max(0,got);got=0;}}
+   if(got!==-1)fail++;}};
+ await Promise.all([one(),one(),one(),one()]);
+ if(fail){st('NO SE PUDO ACTUALIZAR');num('REVISA TU CONEXIÓN Y VUELVE A ABRIR');return;}
+ localStorage.setItem('efVer',man.v);go();}
+(Q.get('demo')?demo:run)();
+</script></body></html>
