@@ -3894,7 +3894,7 @@ const NET={room:null,code:'',host:false,peer:null,opp:null,outId:0,out:[],lastIn
 let ROOM=null,ROOM_TRIED=false;
 function loadPeerJS(){return new Promise((res,rej)=>{if(window.Peer)return res();const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>res();sc.onerror=()=>rej(new Error('peerjs'));document.head.appendChild(sc);});}
 const PEER_CFG={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
-const EF_SERVER='';
+const EF_SERVER='https://elemental-front-salas.insighters-creative.workers.dev';
 function wsRoomFactory(base){return {join:name=>new Promise((res,rej)=>{
  const code=name.replace(/^elementa-/,'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24),me=Math.random().toString(36).slice(2,10);
  let mine={},others=new Map(),subs=[],ws=null,done=false,closed=false,tries=0;
