@@ -8196,7 +8196,7 @@ function mvShow(k,off){const a=MV.cur,b=a&&MV.v[0]===a?MV.v[1]:MV.v[0];MV.i=k;
 function mvTick(){const W=$('mvid');if(!W)return;const menu=$('menu').classList.contains('on'),home=menu&&!document.body.classList.contains('sel');
  // música: suena en los menús y se apaga en la partida
  if(MV.au&&MV.auOn){const tv=menu&&!document.getElementById('intro')?.55*(CFG.vol??1):0;MV.vol+=(tv-MV.vol)*.12;if(Math.abs(MV.vol-tv)<.005)MV.vol=tv;MV.au.volume=clamp(MV.vol,0,1);if(MV.vol<=0&&!menu&&!MV.au.paused)MV.au.pause();if(menu&&MV.au.paused){MV.au.play().catch(()=>{});}
-  if(!MV.au.paused&&MV.au.readyState>=3){const T=MV.SEC*MV.src.length;let d=MV.au.currentTime-mvClock();if(d>T/2)d-=T;if(d<-T/2)d+=T;const n=performance.now();if(Math.abs(d)>.3&&n-(MV.ask||0)>3000){MV.ask=n;try{MV.au.currentTime=mvClock();}catch(e){}}}}
+  if(!MV.au.paused&&MV.au.readyState>=3){const T=MV.SEC*MV.src.length;let d=MV.au.currentTime-mvClock();if(d>T/2)d-=T;if(d<-T/2)d+=T;const n=performance.now();const sk=MV.au.seekable;const canSeek=sk&&sk.length&&sk.end(sk.length-1)>1;if(canSeek&&!MV.noSeek&&Math.abs(d)>.3&&n-(MV.ask||0)>3000){MV.ask=n;try{MV.au.currentTime=mvClock();}catch(e){}setTimeout(()=>{if(MV.au&&Math.abs(MV.au.currentTime-mvClock())>1.5)MV.noSeek=true;},600);}}}
  if(!MV.ok)return;if(home!==MV.on){MV.on=home;W.classList.toggle('on',home);if(!home)setTimeout(()=>{if(!MV.on)MV.v.forEach(v=>v.pause());},800);}
  if(!home)return;
  const c=mvClock(),T=MV.SEC*MV.src.length,c2=(c+MV.XF/2)%T,k=Math.floor(c2/MV.SEC),off=c2-k*MV.SEC;

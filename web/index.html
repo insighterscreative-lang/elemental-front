@@ -34,7 +34,7 @@ async function demo(){st('BUSCANDO ACTUALIZACIONES');busy();await new Promise(r=
 async function run(){
  if(!('serviceWorker' in navigator)||!window.caches){location.replace('juego/index.html');return;}
  st('BUSCANDO ACTUALIZACIONES');busy();
- try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;}catch(e){}
+ try{const rg=await navigator.serviceWorker.register('sw.js');try{await rg.update();}catch(e){}await navigator.serviceWorker.ready;}catch(e){}
  let man=null;try{const r=await fetch('manifest.json?t='+Date.now(),{cache:'no-store'});if(r.ok)man=await r.json();}catch(e){}
  const c=await caches.open(CACHE);let old={};try{old=JSON.parse(localStorage.getItem('efMan')||'{}');}catch(e){}
  if(!man){if(localStorage.getItem('efVer')){go();return;}st('SIN CONEXIÓN');$('bar').classList.remove('on');return;}
