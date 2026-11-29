@@ -7,4 +7,4 @@ async function parcial(hit,range){const buf=await hit.arrayBuffer();const n=buf.
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!u.pathname.includes('/juego/'))return;
  e.respondWith((async()=>{const c=await caches.open(CACHE);const k=u.origin+u.pathname;const hit=await c.match(k);
   if(hit&&!u.search.includes('v=')){const r=e.request.headers.get('range');return r?parcial(hit,r):hit;}
-  try{return await fetch(e.request);}catch(x){return hit||Response.error();}})());});
+  try{const r=await fetch(e.request);if(r.ok&&u.pathname.includes('/tex_hd/'))c.put(k,r.clone()).catch(()=>{});return r;}catch(x){return hit||Response.error();}})());});

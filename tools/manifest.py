@@ -4,6 +4,7 @@ J=os.path.join(root,'juego');files={}
 for d,_,fs in os.walk(J):
     for f in fs:
         p=os.path.join(d,f);rel=os.path.relpath(p,J).replace(os.sep,'/')
+        if rel.startswith('tex_hd/'):continue
         h=hashlib.sha1(open(p,'rb').read()).hexdigest()[:12]
         files[rel]={'h':h,'s':os.path.getsize(p)}
 v=time.strftime('%Y.%m.%d.%H%M',time.gmtime())
